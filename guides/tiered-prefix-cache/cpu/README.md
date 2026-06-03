@@ -22,8 +22,7 @@ This guide provides recipes to offload prefix cache to CPU RAM via the vLLM nati
 | Model                     | [Qwen/Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B) |
 | GPUs per replica (TP)     | 4                                                       |
 | GPU Accelerator           | NVIDIA H100                                             |
-| CPU Cache Offload Size    | 100 GB     
-                                              |
+| CPU Cache Offload Size    | 100 GB                                                  |
 
 ### TPU
 
@@ -31,8 +30,8 @@ This guide provides recipes to offload prefix cache to CPU RAM via the vLLM nati
 | ------------------------- | ------------------------------------------------------- |
 | Model                     | [Qwen/Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B) |
 | TPUs per replica (TP)     | 8                                                       |
-| TPU Accelerator           |  TPU7x                                             |
-| HBM Staging Buffer Size   | 1000 Blocks (~34 GB)                                                   |
+| TPU Accelerator           |  TPU7x                                                  |
+| HBM Staging Buffer Size   | 1000 Blocks (~34 GB)                                    |
 | CPU Cache Offload Size    | 25000 Chunks (~780 GB) 
 
 ## Additional Configuration
@@ -44,7 +43,7 @@ This guide provides recipes to offload prefix cache to CPU RAM via the vLLM nati
 | Model                     | [openai/gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) |
 | GPUs per replica (TP)     | 1                                                       |
 | GPU Accelerator           | NVIDIA H100                                             |
-| CPU Cache Offload Size    | 100 GB                                                      |
+| CPU Cache Offload Size    | 100 GB                                                  |
 
 ### Supported Hardware Backends
 
