@@ -22,7 +22,8 @@ This guide provides recipes to offload prefix cache to CPU RAM via the vLLM nati
 | Model                     | [Qwen/Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B) |
 | GPUs per replica (TP)     | 4                                                       |
 | GPU Accelerator           | NVIDIA H100                                             |
-| CPU Cache Offload Size    | 100 GB                                                  |
+| CPU Cache Offload Size    | 100 GB     
+                                              |
 
 ### TPU
 
@@ -32,7 +33,18 @@ This guide provides recipes to offload prefix cache to CPU RAM via the vLLM nati
 | TPUs per replica (TP)     | 8                                                       |
 | TPU Accelerator           |  TPU7x                                             |
 | HBM Staging Buffer Size   | 1000 Blocks (~34 GB)                                                   |
-| CPU Cache Offload Size    | 25000 Chunks (~780 GB)                                                   |
+| CPU Cache Offload Size    | 25000 Chunks (~780 GB) 
+
+## Additional Configuration
+
+### GPU 
+
+| Parameter                 | Value                                                   |
+| ------------------------- | ------------------------------------------------------- |
+| Model                     | [openai/gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) |
+| GPUs per replica (TP)     | 1                                                       |
+| GPU Accelerator           | NVIDIA H100                                             |
+| CPU Cache Offload Size    | 100 GB                                                      |
 
 ### Supported Hardware Backends
 
@@ -277,6 +289,51 @@ Below are the benchmark results across the 5.0 to 40.0 QPS request rate stages:
 | | **GPU + CPU tier prefix aware routing** | 19.28 (-80.2%) | 36.31 (-79.2%) | 27.81 (-76.1%) | 44.59 (-76.9%) | 324,511.5 (+179.7%) |
 | **40.0 QPS** | **Optimized Baseline (HBM-only)** | 115.57 | 206.39 | 134.78 | 223.93 | 115,645.0 |
 | | **GPU + CPU tier prefix aware routing** | 25.38 (-78.0%) | 48.14 (-76.7%) | 33.95 (-74.8%) | 56.29 (-74.9%) | 331,212.6 (+186.4%) |
+
+
+### Benchmarking Results for gpt-oss-120B
+
+### GPU
+
+#### High Cache Scenario (HBM < KVCache < HBM + CPU RAM)
+
+The benchmark runs on 16 × H100 GPUs, distributed across 16 model servers (1 H100s per server with TP=2) using gpt-oss-120B and the same workload as in [default configuration benchmark results](#benchmarking-results). The benchmark compares to optimized baseline configuration, and uses its default weight configuration of 2:2:3:2 (Queue Scorer : KV Cache Utilization Scorer : GPU Prefix Cache Scorer : CPU Prefix Cache Scorer : LRU Scorer).
+
+### Throughput
+
+| Metric | llm-d baseline | KV cache offload | Delta |
+| --- | --- | --- | --- |
+| Requests/sec (successful) | 9.69 | 11.48 | **+1.8 (+18.4%)** |
+| Output tokens/sec | 3,704 | 4,120 | **+416.0 (+11.2%)** |
+| Total tokens/sec | 166,056 | 196,332 | **+30275.5 (+18.2%)** |
+| Input tokens/sec | 162,353 | 192,212 | **+29859.5 (+18.4%)** |
+
+### Latency (successful requests only)
+
+| Metric | llm-d baseline | KV cache offload | Delta |
+| --- | --- | --- | --- |
+| Mean request latency | 19.2s | 5.3s | **-13.9 (-72.3%)** |
+| Median request latency | 15.9s | 4.4s | **-11.5 (-72.4%)** |
+| P90 request latency | 41.6s | 10.9s | **-30.7 (-73.9%)** |
+| Mean TTFT | 12.5s | 1.2s | **-11.2 (-90.0%)** |
+| Median TTFT | 7.6s | 0.5s | **-7.0 (-92.9%)** |
+| P90 TTFT | 33.8s | 4.5s | **-29.3 (-86.7%)** |
+| **Mean TPOT** | 26.1ms | 15.7ms | **-10.4 (-39.8%)** |
+| Median TPOT | 30.2ms | 15.2ms | **-15.0 (-49.7%)** |
+| P90 TPOT | 36.4ms | 25.4ms | **-11.0 (-30.3%)** |
+| ITL mean | 26.1ms | 15.7ms | **-10.4 (-39.8%)** |
+
+### vLLM Server Metrics (fleet aggregate)
+
+| Metric | llm-d baseline | KV cache offload |
+| --- | --- | --- |
+| **Internal GPU cache hit rate** | **1.1%** | **5.3%** |
+| Internal cache hits (tokens) | 27.0M | 45.6M |
+| Internal cache queries (tokens) | 2564.7M | 853.6M |
+| **External (CPU offload) hit rate** | N/A | **45.1%** |
+| External cache hits (tokens) | N/A | 61.0M |
+| External cache queries (tokens) | N/A | 135.3M |
+
 
 ### Previous Benchmarking Results
 
