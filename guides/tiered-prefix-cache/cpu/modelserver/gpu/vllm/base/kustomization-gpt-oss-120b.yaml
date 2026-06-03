@@ -41,4 +41,4 @@ labels:
         create: true
 
 patches:
-  - path: patch-vllm.yaml
+  - path: patch-vllm-gpt-oss-120b.yaml
